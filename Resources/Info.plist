@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>io.github.relayshelf.mac</string>
+    <key>CFBundleName</key><string>交接台</string>
+    <key>CFBundleDisplayName</key><string>交接台 · RelayShelf</string>
+    <key>CFBundleExecutable</key><string>RelayShelf</string>
+    <key>CFBundleIconFile</key><string>RelayShelf.icns</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSDocumentsFolderUsageDescription</key><string>读取你关联的文稿，显示进展和版本差异。</string>
+    <key>NSDesktopFolderUsageDescription</key><string>读取你在桌面关联的资料，显示最新记录。</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>读取你关联的下载文件，核对文件变化。</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 RelayShelf contributors · MIT</string>
+</dict>
+</plist>

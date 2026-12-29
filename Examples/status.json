@@ -1,0 +1,13 @@
+{
+  "title": "沿河书店春季特刊",
+  "active_version": "R3.2",
+  "platform_version": "R3.2",
+  "platform_status": "已收到校样",
+  "status": "封面两份样纸到店，等设计组确认。",
+  "next": "对照样张，在米白与浅灰之间选一种。",
+  "needs_decision": true,
+  "progress": {
+    "completed": 7,
+    "total": 8
+  }
+}
