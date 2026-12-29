@@ -197,3 +197,100 @@ private struct SandboxInbox {
     #expect(hub.inbox==old && alerts.sent.isEmpty)
     #expect(try storage.file.load().inbox==old)
 }
+
+private actor StubWriter:GitHubPosting {
+    private(set) var calls=0
+    let failure:GitHubWriteError?
+    init(_ failure:GitHubWriteError?=nil) {self.failure=failure}
+    func perform(_ draft:GitHubSubmission) async throws -> GitHubReceipt {
+        calls+=1
+        try await Task.sleep(for:.milliseconds(65))
+        if let failure {throw failure}
+        if let user=draft.assignee {
+            return GitHubReceipt(threadID:draft.thread.id,url:draft.thread.url,assignees:[user])
+        }
+        let event=GitHubEvent(id:"outgoing",action:.comment,actor:draft.viewer,text:draft.body,url:draft.thread.url,date:.now)
+        return GitHubReceipt(threadID:draft.thread.id,url:draft.thread.url,event:event)
+    }
+}
+
+@MainActor private func makeHub(_ file:GitHubFile,_ writer:StubWriter) throws -> GitHubCenter {
+    let old=try file.load()
+    var timing=old.timing
+    timing.schedule(at:.now,problem:nil)
+    try file.save(old.inbox,timing:timing,expecting:old.original)
+    let hub=GitHubCenter(file:file,reader:StubReader(response(1)),notifications:StubAlerts(),writer:writer)
+    hub.appear()
+    return hub
+}
+
+@MainActor @Test func simultaneousConfirmationAndRapidRepeatAreBlocked() async throws {
+    let storage=try SandboxInbox()
+    defer {storage.clean()}
+    let writer=StubWriter()
+    let hub=try makeHub(storage.file,writer)
+    defer {hub.disappear()}
+    let thread=try #require(hub.current)
+    let plan=GitHubSubmission(config:hub.config,viewer:hub.inbox.viewer,thread:thread,operation:.reply("Accepted"))
+    let next=hub.timing.nextCheck
+    let sending=Task {try await hub.submit(plan)}
+    try await waitFor {hub.submitting}
+    #expect(!hub.configure(GitHubConfig(repository:"demo/test",enabled:true)))
+    do {_ = try await hub.submit(plan); Issue.record("Second write should be blocked")}
+    catch {#expect(error as? GitHubWriteError == .busy)}
+    _=try await sending.value
+    #expect(hub.automatic && !hub.submitting && hub.timing.nextCheck==next)
+    #expect(try storage.file.load().inbox.threads.first?.events.first?.id=="outgoing")
+    #expect(hub.inbox.unread.isEmpty)
+    do {_ = try await hub.submit(plan); Issue.record("Duplicate should be blocked")}
+    catch {#expect(error as? GitHubWriteError == .duplicate)}
+    #expect(await writer.calls==1)
+}
+
+@MainActor @Test func assignmentUpdatesOnlyAssigneesAndDoesNotPostAMessage() async throws {
+    let storage=try SandboxInbox()
+    defer {storage.clean()}
+    let writer=StubWriter()
+    let hub=try makeHub(storage.file,writer)
+    defer {hub.disappear()}
+    let thread=try #require(hub.current)
+    let plan=GitHubSubmission(config:hub.config,viewer:hub.inbox.viewer,thread:thread,operation:.assign("river"))
+    _=try await hub.submit(plan)
+    #expect(hub.current?.events==thread.events)
+    #expect(hub.current?.assignees==["river"])
+    #expect(try storage.file.load().inbox.threads.first?.assignees==["river"])
+    #expect(await writer.calls==1)
+}
+
+@MainActor @Test func uncertainRepliesAreNeverResentAndCacheRemainsIntact() async throws {
+    let storage=try SandboxInbox()
+    defer {storage.clean()}
+    let writer=StubWriter(.uncertain)
+    let hub=try makeHub(storage.file,writer)
+    defer {hub.disappear()}
+    let before=hub.inbox
+    let thread=try #require(hub.current)
+    for expected:GitHubWriteError in [.uncertain,.duplicate] {
+        let plan=GitHubSubmission(config:hub.config,viewer:hub.inbox.viewer,thread:thread,operation:.reply("First"))
+        do {_ = try await hub.submit(plan); Issue.record("Ambiguous response")}
+        catch {#expect(error as? GitHubWriteError == expected)}
+    }
+    #expect(hub.automatic && hub.inbox==before)
+    #expect(await writer.calls==1)
+}
+
+@MainActor @Test func postingIsUnavailableWhilePausedOrClosed() async throws {
+    let storage=try SandboxInbox()
+    defer {storage.clean()}
+    let writer=StubWriter()
+    let hub=try makeHub(storage.file,writer)
+    let plan=GitHubSubmission(config:hub.config,viewer:hub.inbox.viewer,thread:try #require(hub.current),operation:.reply("Test"))
+    hub.togglePause()
+    do {_ = try await hub.submit(plan); Issue.record("Cannot post while paused")}
+    catch {#expect(error as? GitHubWriteError == .unavailable)}
+    hub.togglePause()
+    hub.disappear()
+    do {_ = try await hub.submit(plan); Issue.record("Cannot post after close")}
+    catch {#expect(error as? GitHubWriteError == .unavailable)}
+    #expect(await writer.calls==0)
+}

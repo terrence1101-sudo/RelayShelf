@@ -8,7 +8,7 @@ enum InspectorTab: String, CaseIterable, Identifiable {
 }
 
 enum Panel: Identifiable {
-    case project(Project), share(Entry), brief([Entry],Date?), guide, github, remove(Project)
+    case project(Project), share(Entry), brief([Entry],Date?), guide, github, compose(GitHubComposeTarget), remove(Project)
     var id: String {
         switch self {
         case .project(let p): "edit" + p.id.uuidString
@@ -16,6 +16,7 @@ enum Panel: Identifiable {
         case .brief: "brief"
         case .guide: "guide"
         case .github: "github"
+        case .compose(let target): "post"+target.id.uuidString
         case .remove(let p): "remove" + p.id.uuidString
         }
     }

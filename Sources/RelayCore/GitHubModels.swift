@@ -121,13 +121,19 @@ public struct GitHubEvent: Codable, Sendable, Identifiable, Equatable {
     public let text: String
     public let url: String
     public let date: Date
-    public init(id:String, action:GitHubAction, actor:String, text:String, url:String, date:Date) {
+    // Optional for existing 0.2.0 caches. Only a confirmed User node is an assignment shortcut.
+    public let authorUserID: String?
+    public let reviewThreadID: String?
+    public init(id:String, action:GitHubAction, actor:String, text:String, url:String, date:Date,
+                authorUserID:String? = nil, reviewThreadID:String? = nil) {
         self.id=id
         self.action=action
         self.actor=actor
         self.text=text
         self.url=url
         self.date=date
+        self.authorUserID=authorUserID
+        self.reviewThreadID=reviewThreadID
     }
     public var summary: String {
         let name = actor.isEmpty ? "GitHub" : actor
@@ -206,6 +212,20 @@ public struct GitHubInbox: Codable, Equatable, Sendable {
     }
     public mutating func markRead(_ thread:GitHubThread) { unread.subtract(thread.events.map(\.id)) }
     public mutating func markAllRead() { unread.removeAll() }
+
+    /// Apply just the verified object. The next normal sync can still detect other people's changes.
+    public mutating func record(_ receipt:GitHubReceipt) {
+        guard let index=threads.firstIndex(where:{$0.id==receipt.threadID}) else {return}
+        let old=threads[index]
+        var events=old.events
+        if let event=receipt.event, !events.contains(where:{$0.id==event.id}) {
+            events.append(event)
+            if !known.contains(event.id) {known.append(event.id)}
+        }
+        threads[index]=GitHubThread(id:old.id,kind:old.kind,repository:old.repository,number:old.number,
+            title:old.title,url:old.url,status:old.status,assignees:receipt.assignees ?? old.assignees,
+            events:events,modified:max(old.modified,receipt.event?.date ?? old.modified))
+    }
 
     /// Baseline imports and account switches are silent. Store stable event IDs before delivering alerts.
     @discardableResult public mutating func merge(_ page: GitHubSnapshot, at date:Date) -> [GitHubNotice] {

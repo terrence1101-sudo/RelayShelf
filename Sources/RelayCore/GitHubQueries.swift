@@ -36,7 +36,7 @@ enum GitHubQueries {
         issues(first: 36, orderBy: {field: UPDATED_AT, direction: DESC}) {
           totalCount
           nodes {
-            id number title url createdAt updatedAt state bodyText author { login }
+            id number title url createdAt updatedAt state bodyText author { login ... on User { id } }
             assignees(first: 20) { nodes { login } }
             timelineItems(last: 40, itemTypes: [ASSIGNED_EVENT, UNASSIGNED_EVENT, ISSUE_COMMENT, CLOSED_EVENT, REOPENED_EVENT]) {
               pageInfo { hasPreviousPage }
@@ -58,7 +58,7 @@ enum GitHubQueries {
         discussions(first: 12, orderBy: {field: UPDATED_AT, direction: DESC}) {
           totalCount
           nodes {
-            id number title url createdAt updatedAt closed bodyText author { login }
+            id number title url createdAt updatedAt closed bodyText author { login ... on User { id } }
             comments(last: 24) {
               totalCount
               nodes {
@@ -85,10 +85,10 @@ enum GitHubQueries {
       id createdAt actor { login } assignee { ...on User { login } ...on Bot { login } }
     }
     fragment Reply on IssueComment {
-      id author { login } url bodyText createdAt
+      id author { login ... on User { id } } url bodyText createdAt
     }
     fragment DiscussionReply on DiscussionComment {
-      id author { login } url bodyText createdAt
+      id author { login ... on User { id } } url bodyText createdAt
     }
     fragment Close on ClosedEvent { id createdAt actor { login } }
     fragment Reopen on ReopenedEvent { id createdAt actor { login } }
@@ -96,7 +96,7 @@ enum GitHubQueries {
       oid url committedDate messageHeadline author { user { login } }
     }
     fragment Request on PullRequest {
-      id number title url createdAt updatedAt state bodyText author { login } isDraft
+      id number title url createdAt updatedAt state bodyText author { login ... on User { id } } isDraft
       assignees(first: 20) { nodes { login } }
       timelineItems(last: 40, itemTypes: [ASSIGNED_EVENT, UNASSIGNED_EVENT, ISSUE_COMMENT, CLOSED_EVENT, REOPENED_EVENT, MERGED_EVENT, PULL_REQUEST_REVIEW]) {
         pageInfo { hasPreviousPage }
@@ -108,12 +108,12 @@ enum GitHubQueries {
           ...Close
           ...Reopen
           ... on MergedEvent { id createdAt actor { login } }
-          ... on PullRequestReview { id createdAt author { login } url bodyText }
+          ... on PullRequestReview { id createdAt author { login ... on User { id } } url bodyText }
         }
       }
       reviewThreads(last: 16) {
         totalCount
-        nodes { comments(last: 15) { totalCount nodes { id author { login } url createdAt bodyText } } }
+        nodes { id comments(last: 15) { totalCount nodes { id author { login ... on User { id } } url createdAt bodyText } } }
       }
       commits(last: 20) { totalCount nodes { commit { ...Revision } } }
     }

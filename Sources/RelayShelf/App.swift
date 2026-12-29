@@ -90,6 +90,15 @@ struct RelayApp: App {
                     .disabled(store.demo || store.panel != nil)
                 Button("返回项目") { hub.showing=false }.disabled(!inGitHub || store.panel != nil)
                 Divider()
+                Button("回复当前条目…") {
+                    if let thread=hub.current {store.panel = .compose(.init(thread:thread,mode:.reply))}
+                }.keyboardShortcut("r",modifiers:[.command,.shift])
+                    .disabled(!inGitHub || !hub.canPost || hub.current==nil || hub.current?.kind == .branch || store.panel != nil)
+                Button("指派当前任务…") {
+                    if let thread=hub.current {store.panel = .compose(.init(thread:thread,mode:.assign))}
+                }.keyboardShortcut("a",modifiers:[.command,.shift])
+                    .disabled(!inGitHub || !hub.canPost || hub.current?.openIssue != true || store.panel != nil)
+                Divider()
                 Button("将当前条目标为已读") { if let item=hub.current {hub.markRead(item)} }
                     .disabled(!inGitHub || hub.current==nil || hub.readOnly || store.panel != nil)
                 Button("全部标为已读") { hub.markRead() }

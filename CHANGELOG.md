@@ -1,5 +1,14 @@
 # 版本记录 · Changelog
 
+## 0.3.0
+
+- 在任务、修改请求、讨论和代码审查对话内回复。预览显示公开内容、账号和目标，逐次确认。
+- 从认领留言直接添加任务负责人，支持从讨论选任务、从任务选留言人或输入用户名。保留已有负责人。
+- 核对登录账号、原帖和返回结果，阻止快速重复提交。连接中断时保留核对入口，不自动重试写入。
+- 兼容 0.2.0 的本机收件箱。首次成功核对后补齐用户和审查对话编号。原有项目、未读记录和核对节奏保留。
+
+Direct GitHub replies and additive issue assignments with preview, per-action confirmation, server receipt checks and offline tests. The background inbox remains read-only.
+
 ## 0.2.0
 
 - 新增可选 GitHub 收件箱，跟进公开任务、认领、讨论、回复、修改请求、代码审查和提交。

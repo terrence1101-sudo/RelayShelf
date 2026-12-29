@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import RelayCore
+import CryptoKit
 
 enum GitHubScope:String, CaseIterable {
     case all="全部", unread="未读", tasks="任务", code="修改", discussions="讨论"
@@ -20,6 +21,10 @@ enum GitHubScope:String, CaseIterable {
     @Published var scope:GitHubScope = .all
     @Published var focus=false
 
+    @Published private(set) var submitting=false
+    private let writer:any GitHubPosting
+    private var publication:Task<GitHubReceipt,Error>?
+    private var recentReplies=[SHA256.Digest:Date]()
     private var target:String?
     private let file:GitHubFile?
     private let reader:any GitHubReading
@@ -31,7 +36,8 @@ enum GitHubScope:String, CaseIterable {
     private var generation=0
 
     init(file:GitHubFile? = .standard, reader:any GitHubReading = GitHubClient(),
-         notifications:any GitHubAlerting = GitHubAlerts()) {
+         notifications:any GitHubAlerting = GitHubAlerts(), writer:any GitHubPosting = GitHubWriter()) {
+        self.writer=writer
         self.file=file
         self.reader=reader
         self.notifications=notifications
@@ -56,6 +62,7 @@ enum GitHubScope:String, CaseIterable {
     var config:GitHubConfig {inbox.config}
     var readOnly:Bool { failure == .stateFile || failure == .conflict }
     var active:Bool {config.isUsable && !readOnly}
+    var canPost:Bool { active && !submitting && !inbox.viewer.isEmpty && (running || previewing) }
     var automatic:Bool { active && running && cycle != nil }
     var items:[GitHubThread] {
         inbox.threads.filter { thread in
@@ -101,6 +108,7 @@ enum GitHubScope:String, CaseIterable {
     }
     func disappear() {
         running=false
+        publication?.cancel()
         cancelCycle()
         dismissal?.cancel()
         banner=""
@@ -121,7 +129,7 @@ enum GitHubScope:String, CaseIterable {
     }
     private func begin(force:Bool = false) {
         cancelCycle()
-        guard active,running else {return}
+        guard active,running,!submitting else {return}
         let key=generation
         if config.alerts && access == .unknown { checkPermission(request:true) }
         cycle=Task { [weak self] in
@@ -180,7 +188,7 @@ enum GitHubScope:String, CaseIterable {
     }
     func configure(_ raw:GitHubConfig) -> Bool {
         let cfg=raw.normalized
-        guard cfg.validationError==nil, !readOnly else {return false}
+        guard cfg.validationError==nil, !readOnly, !submitting else {return false}
         let changed=cfg.key != config.key
         var value=changed ? GitHubInbox(config:cfg) : inbox
         value.config=cfg
@@ -198,6 +206,55 @@ enum GitHubScope:String, CaseIterable {
         begin()
         return true
     }
+    /// No background task calls this path. Only a frozen, explicitly confirmed draft can reach it.
+    func submit(_ draft:GitHubSubmission) async throws -> GitHubReceipt {
+        guard !submitting else {throw GitHubWriteError.busy}
+        guard running,canPost,!previewing,config.key==draft.config.key else {throw GitHubWriteError.unavailable}
+        guard inbox.viewer==draft.viewer else {throw GitHubWriteError.account}
+        try draft.validate()
+        guard let destination=inbox.threads.first(where:{$0.id==draft.thread.id}),
+              destination.url==draft.thread.url, destination.title==draft.thread.title,
+              let source=inbox.threads.first(where:{$0.id==draft.source.id}),
+              draft.event.map({source.events.contains($0)}) ?? true else {throw GitHubWriteError.changed}
+        if draft.assignee != nil && !destination.openIssue {throw GitHubWriteError.locked}
+        if case .limited(let until)=failure,until>Date() {throw GitHubWriteError.rateLimited(until)}
+        let key=SHA256.hash(data:Data([draft.viewer,draft.thread.id,draft.event?.id ?? "",draft.body.trimmingCharacters(in:.whitespacesAndNewlines)]
+            .joined(separator:"\u{0}").utf8))
+        recentReplies=recentReplies.filter { $0.value > Date() }
+        if draft.assignee==nil && recentReplies[key] != nil {throw GitHubWriteError.duplicate}
+        // Prevent an in-flight background snapshot from undoing the confirmed change.
+        cancelCycle()
+        submitting=true
+        defer {
+            submitting=false
+            publication=nil
+            if running && active {begin()}
+        }
+        let task=Task { [writer] in try await writer.perform(draft) }
+        publication=task
+        let receipt:GitHubReceipt
+        do {receipt=try await task.value}
+        catch let issue as GitHubWriteError {
+            if issue == .uncertain && draft.assignee==nil {recentReplies[key]=Date().addingTimeInterval(120)}
+            if case .rateLimited(let until)=issue {
+                var deferred=timing
+                deferred.schedule(at:Date(),problem:.limited(until))
+                if commit(inbox,deferred) {failure = .limited(until)}
+            }
+            throw issue
+        } catch {throw GitHubWriteError.uncertain}
+        guard receipt.threadID==draft.thread.id,config.destination(receipt.url) != nil else {throw GitHubWriteError.uncertain}
+        if draft.assignee==nil {recentReplies[key]=Date().addingTimeInterval(60)}
+        var value=inbox
+        value.record(receipt)
+        if commit(value,timing) {
+            selected=receipt.threadID
+            if !items.contains(where:{$0.id==receipt.threadID}) {show(receipt.threadID)}
+        }
+        // Even if the local file changed externally the GitHub receipt is still authoritative.
+        return receipt
+    }
+
     func togglePause() {
         var value=config
         value.enabled.toggle()

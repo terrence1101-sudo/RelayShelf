@@ -107,7 +107,7 @@ private final class RunningRequest: @unchecked Sendable {
 }
 
 /// Only a standard local GitHub CLI is started. No shell, arbitrary command or token extraction.
-private enum GitHubCLI {
+enum GitHubCLI {
     static func executable() throws -> URL {
         let home=FileManager.default.homeDirectoryForCurrentUser
         for file in ["/opt/homebrew/bin/gh","/usr/local/bin/gh",home.appendingPathComponent(".local/bin/gh").path] {
@@ -156,7 +156,11 @@ private enum GitHubCLI {
                 if handle.finish() { throw GitHubFailure.timedOut }
                 guard !buffer.isEmpty else { throw GitHubFailure.unavailable }
                 let response=try GitHubResponse(output:buffer)
-                if process.terminationStatus != 0 && response.code==200 { throw GitHubFailure.invalid }
+                if process.terminationStatus != 0 && response.code==200 {
+                    // gh also returns a nonzero exit code for a valid GraphQL error envelope.
+                    let json=try? JSONSerialization.jsonObject(with:response.data) as? [String:Any]
+                    if (json?["errors"] as? [Any])?.isEmpty != false {throw GitHubFailure.invalid}
+                }
                 return response
             }.value
         },onCancel:{ handle.cancel() })
@@ -182,7 +186,7 @@ public struct GitHubClient: GitHubReading {
             let query = try GitHubQueries.request(GitHubQueries.stamp,config:config)
             let head = try await GitHubCLI.request(["graphql","--input","-"],input:query)
             try head.validate()
-            let digest = try GitHubDecoding.fingerprint(head.data,config:config)
+            let digest = "v3-" + (try GitHubDecoding.fingerprint(head.data,config:config))
             let fetch = force || digest != previous.stamp || notification != previous.notificationStamp
             var page:GitHubSnapshot?
             if fetch {

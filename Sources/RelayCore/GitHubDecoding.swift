@@ -25,7 +25,7 @@ public enum GitHubFailure: Error, Sendable, Equatable, LocalizedError {
 }
 
 public enum GitHubDecoding {
-    struct Person: Decodable { let login:String? }
+    struct Person: Decodable { let login:String?; let id:String? }
     struct PageInfo: Decodable { let hasPreviousPage:Bool? }
     struct Page<T:Decodable>: Decodable {
         let nodes:[T?]
@@ -59,7 +59,7 @@ public enum GitHubDecoding {
         let bodyText:String?
         let replies:Page<Item>?
     }
-    struct ReviewThread:Decodable { let comments:Page<Item> }
+    struct ReviewThread:Decodable { let id:String?; let comments:Page<Item> }
     struct Subject: Decodable {
         let id:String
         let number:Int
@@ -147,8 +147,8 @@ public enum GitHubDecoding {
             guard config.destination(source.url) != nil else { throw GitHubFailure.invalid }
             let opening:GitHubAction = kind == .issue ? .opened : (kind == .discussion ? .posted : .proposed)
             var events=[GitHubEvent(id:"opened:" + source.id,action:opening,actor:source.author?.login ?? "",
-                                    text:cleaned(source.bodyText),url:source.url,date:source.createdAt)]
-            func add(_ item:Item, _ fallback:GitHubAction) {
+                                    text:cleaned(source.bodyText),url:source.url,date:source.createdAt,authorUserID:source.author?.id)]
+            func add(_ item:Item, _ fallback:GitHubAction, reviewID:String? = nil) {
                 let action: GitHubAction
                 var text = cleaned(item.bodyText ?? "")
                 switch item.__typename {
@@ -167,7 +167,7 @@ public enum GitHubDecoding {
                 }
                 let url = item.url.flatMap { config.destination($0) }?.absoluteString ?? source.url
                 events.append(GitHubEvent(id:item.id,action:action,actor:item.actor?.login ?? item.author?.login ?? "",
-                                          text:text,url:url,date:item.createdAt))
+                                          text:text,url:url,date:item.createdAt,authorUserID:item.author?.id,reviewThreadID:reviewID))
             }
             if kind == .discussion {
                 guard let comments=source.comments else { throw GitHubFailure.invalid }
@@ -188,7 +188,7 @@ public enum GitHubDecoding {
                 partial = partial || reviews.truncated
                 for review in reviews.items {
                     partial = partial || review.comments.truncated
-                    for item in review.comments.items { add(item,.reviewComment) }
+                    for item in review.comments.items { add(item,.reviewComment,reviewID:review.id) }
                 }
             }
             if let commits=source.commits {

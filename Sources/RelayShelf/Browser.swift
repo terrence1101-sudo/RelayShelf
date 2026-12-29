@@ -18,7 +18,9 @@ struct Desk: View {
                     GitHubList(hub:hub,hideRail:$hideRail) {store.panel = .github}
                         .frame(width:max(316,min(388,g.size.width * 0.30)))
                     Divider()
-                    GitHubInfo(hub:hub) {store.panel = .github}
+                    GitHubInfo(hub:hub,settings:{store.panel = .github}) {target in
+                        store.panel = .compose(target)
+                    }
                 } else {
                     Inbox(store:store,hideRail:$hideRail)
                         .frame(width:max(304,min(388,g.size.width * 0.30)))
@@ -68,6 +70,7 @@ struct Desk: View {
             case .project(let p): ProjectForm(store:store,project:p)
             case .guide: Guide()
             case .github: GitHubSettings(hub:hub)
+            case .compose(let target): GitHubCompose(hub:hub,target:target)
             case .share(let e): Handoff(store:store,entry:e)
             case .brief(let list, let at): Handoff(store:store,entry:nil,brief:Briefing.make(entries:list,refreshed:at))
             case .remove(let p): RemovePanel(store:store,project:p)

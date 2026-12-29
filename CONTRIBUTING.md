@@ -31,7 +31,7 @@ swift run RelayShelf
 - `Sources/RelayCore` contains the models, local reader, comparison logic, briefing text and workspace storage.
 - `Sources/RelayShelf` contains the SwiftUI views, app state, example projects and AppKit integration.
 - `Tests/RelayCoreTests` covers the reader, privacy defaults, version comparisons and safe persistence. `Tests/RelayShelfTests` exercises store transitions with isolated temporary files.
-- GitHub is optional. Use the synthetic GraphQL data in `Tests/RelayCoreTests/GitHubTests.swift` and the injected reader and alert spies in `Tests/RelayShelfTests/GitHubCenterTests.swift`. Tests must work without an account, without network calls and without posting to a live project.
+- GitHub is optional. Use the synthetic GraphQL data in `Tests/RelayCoreTests/GitHubTests.swift` and the injected reader and alert spies in `Tests/RelayShelfTests/GitHubCenterTests.swift`. Use `Tests/RelayCoreTests/GitHubPostingTests.swift` for write fixtures. Keep the background reader independent of the confirmed writer. Tests must work without an account, without network calls and without posting to a live project.
 - `Scripts/artwork.sh` regenerates screenshots and icons from the built-in demo in a logged-in Mac session. Inspect the results. UI changes do not need to regenerate artwork unless the examples change.
 - `Scripts/build.sh` creates a universal archive with an ad-hoc signature. It does not upload anything.
 

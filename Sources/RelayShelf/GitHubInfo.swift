@@ -4,6 +4,7 @@ import RelayCore
 struct GitHubInfo:View {
     @ObservedObject var hub:GitHubCenter
     let settings:()->Void
+    let compose:(GitHubComposeTarget)->Void
 
     var body:some View {
         VStack(alignment:.leading,spacing:0) {
@@ -40,15 +41,30 @@ struct GitHubInfo:View {
                                 Text(entry.assignees.isEmpty ? "尚未指派负责人" : "负责人　" + entry.assignees.map{"@"+$0}.joined(separator:"、"))
                             }.font(.system(size:13)).foregroundStyle(Color.quiet).padding(.top,13)
                         }
-                        Rule().padding(.vertical,21)
+                        if entry.kind != .branch {
+                            HStack(spacing:9) {
+                                Button {compose(.init(thread:entry,mode:.reply))} label:{
+                                    Label("写回复",systemImage:"arrowshape.turn.up.left")
+                                }.buttonStyle(SmallControl(filled:true,compact:true)).help("回复当前条目  ⇧⌘R")
+                                if entry.openIssue {
+                                    Button {compose(.init(thread:entry,mode:.assign))} label:{
+                                        Label("指派任务",systemImage:"person.badge.plus")
+                                    }.buttonStyle(SmallControl(compact:true)).help("添加负责人  ⇧⌘A")
+                                }
+                                if !hub.active {Text("恢复核对后可操作").font(.caption).foregroundStyle(Color.quiet)}
+                            }.padding(.top,14).disabled(!hub.canPost)
+                        }
+                        Rule().padding(.vertical,18)
                         LabelHeader(name:"动态",value:"\(entry.events.count) 条 · 最近在前")
                         ForEach(entry.events) {event in
                             ActivityRow(event:event,unread:hub.inbox.unread.contains(event.id),
-                                        mine:!event.actor.isEmpty && event.actor.lowercased()==hub.inbox.viewer.lowercased()) {
-                                hub.open(event.url)
-                            }
+                                        mine:!event.actor.isEmpty && event.actor.lowercased()==hub.inbox.viewer.lowercased(),
+                                        open:{hub.open(event.url)},
+                                        reply:event.acceptsReply ? {compose(.init(thread:entry,mode:.reply,event:event))} : nil,
+                                        assign:canAssign(event,in:entry) ? {compose(.init(thread:entry,mode:.assign,event:event))} : nil,
+                                        enabled:hub.canPost)
                         }
-                        Text("本机保留内容摘要。点每条右侧的箭头可回到 GitHub 查看原文并回复。")
+                        Text(entry.kind == .branch ? "点击提交右侧的箭头在 GitHub 查看代码。" : "在留言下点「回复」可直接回应。右侧箭头打开 GitHub 原文。")
                             .font(.system(size:12)).foregroundStyle(Color.quiet).padding(.vertical,20)
                     }.padding(.horizontal,26).padding(.top,25).frame(maxWidth:.infinity,alignment:.leading)
                 }.id(entry.id)
@@ -72,6 +88,13 @@ struct GitHubInfo:View {
         }.frame(maxWidth:.infinity,maxHeight:.infinity).background(Color.canvas)
     }
 
+    private func canAssign(_ event:GitHubEvent,in entry:GitHubThread)->Bool {
+        guard event.canNominate,entry.repository.lowercased()==hub.config.repository.lowercased(),
+              event.actor.lowercased() != hub.inbox.viewer.lowercased() else {return false}
+        if entry.kind == .discussion {return hub.inbox.threads.contains(where:{$0.openIssue})}
+        return entry.openIssue && !entry.containsLogin(event.actor)
+    }
+
     private var emptyTitle:String {
         if hub.failure != nil {return "暂时无法核对"}
         if hub.config.repository.isEmpty {return "把 GitHub 动态带到交接台"}
@@ -93,6 +116,9 @@ private struct ActivityRow:View {
     let unread:Bool
     let mine:Bool
     let open:()->Void
+    let reply:(()->Void)?
+    let assign:(()->Void)?
+    let enabled:Bool
 
     var body:some View {
         VStack(alignment:.leading,spacing:6) {
@@ -117,6 +143,21 @@ private struct ActivityRow:View {
             if event.action == .volunteer {
                 Label("根据留言识别的意向，正式指派以上方负责人为准。",systemImage:"info.circle")
                     .font(.system(size:12)).foregroundStyle(Color.amberInk).padding(.top,3)
+            }
+            if reply != nil || assign != nil {
+                HStack(spacing:17) {
+                    if let reply {
+                        Button(action:reply) {
+                            Label("回复",systemImage:"arrowshape.turn.up.left")
+                        }.accessibilityLabel("回复 \(event.actor)")
+                    }
+                    if let assign {
+                        Button(action:assign) {
+                            Label("指派给 @"+event.actor,systemImage:"person.badge.plus").lineLimit(1)
+                        }.accessibilityLabel("指派任务给 \(event.actor)")
+                    }
+                }.font(.system(size:12,weight:.medium)).buttonStyle(.plain)
+                    .foregroundStyle(Color.accentInk).padding(.top,5).disabled(!enabled)
             }
         }.padding(.vertical,13)
         Rule()
@@ -145,7 +186,7 @@ struct GitHubSettings:View {
                 Spacer()
                 if !hub.inbox.viewer.isEmpty {Tag(text:"@"+hub.inbox.viewer,color:.accentInk)}
             }
-            Text("使用本机 GitHub CLI 的登录。交接台只读公开动态，项目文件和交接单始终留在本机。")
+            Text("使用本机 GitHub CLI 登录。自动核对仅读取公开动态，回复和指派需逐次确认。项目文件不会自动上传。")
                 .foregroundStyle(Color.quiet).lineSpacing(3).fixedSize(horizontal:false,vertical:true)
             VStack(alignment:.leading,spacing:7) {
                 Text("公开仓库").fontWeight(.semibold)
