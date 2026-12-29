@@ -1,10 +1,10 @@
 # 交接台 · RelayShelf
 
-[English](README.en.md) · [下载 Mac 版](https://github.com/terrence1101-sudo/RelayShelf/releases/latest) · [报告问题](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose) · [参与开发](CONTRIBUTING.md)
+**[下载 Mac 版](https://github.com/terrence1101-sudo/RelayShelf/releases/latest)**　·　[三分钟试用](https://github.com/terrence1101-sudo/RelayShelf/issues/3)　·　[参与开发](CONTRIBUTING.md)　·　[报告问题](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose)　·　[English](README.en.md)
 
-交接台把散落在不同文件夹里的进展记录放在一个 Mac 窗口里。回来接手时，先看上次已读之后改了什么、谁在跟进、哪些事等你决定，再点开原件。
+**几天没碰的项目，今天该从哪里接手？** 把进度文件拖进交接台，在 Mac 上对照上次已读的版本，找出谁在跟进、哪些事等你决定，再点开原件。也可以按需接入 [GitHub 收件箱](#跟进-github-协作)，集中查看议题和 PR 的新回复。
 
-> **[一起来完善交接台](https://github.com/terrence1101-sudo/RelayShelf/discussions/4)**　不用写代码也可以参加[三分钟试用](https://github.com/terrence1101-sudo/RelayShelf/issues/3)。开发者可以从 [VoiceOver 支持](https://github.com/terrence1101-sudo/RelayShelf/issues/1) 或[英文界面](https://github.com/terrence1101-sudo/RelayShelf/issues/2) 开始。第一次参与开源，欢迎在讨论区提问。
+> **先用虚构项目试一次。** 在「试用示例」里打开「沿河书店」，对照两版校样，看看你能否找到待决定的事。把最难找的那一步[写在这里](https://github.com/terrence1101-sudo/RelayShelf/issues/3)。无需登录 GitHub 即可用本地示例。
 
 ![浅色界面，左侧按待决定和工作组筛选，中间为项目列表，右侧显示下一步及原件](Docs/preview.png)
 
@@ -77,6 +77,15 @@ swift run RelayShelf
 
 ## 一起改进
 
+[在讨论区提问](https://github.com/terrence1101-sudo/RelayShelf/discussions/4) · [改善 VoiceOver 朗读](https://github.com/terrence1101-sudo/RelayShelf/issues/1) · [加入英文界面](https://github.com/terrence1101-sudo/RelayShelf/issues/2)
+
 欢迎中文或英文反馈。可以从 [新手任务](CONTRIBUTING.md#starter-tasks) 中选一项，或 [提出自己的想法](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose)。请使用虚构示例复现问题。设计和提交流程见 [贡献指南](CONTRIBUTING.md)。
 
 [MIT 许可证](LICENSE) · [隐私与安全](SECURITY.md)
+
+---
+
+**同一作者的其他项目**
+
+- [镜头找片](https://github.com/terrence1101-sudo/ShotFinder#一分钟试用)用一句台词找回原片。
+- [经纬纪元](https://github.com/terrence1101-sudo/meridian-epoch-community/blob/main/play/CHN-build.md)让你在浏览器里挑战五季筑城。

@@ -1,10 +1,10 @@
-# RelayShelf · 交接台
+# RelayShelf · Pick up a project where you left off
 
-[简体中文](README.md) · [Download](https://github.com/terrence1101-sudo/RelayShelf/releases/latest) · [Issues](https://github.com/terrence1101-sudo/RelayShelf/issues) · [Contribute](CONTRIBUTING.md)
+**[Download for Mac](https://github.com/terrence1101-sudo/RelayShelf/releases/latest)** · [Try the three-minute demo](https://github.com/terrence1101-sudo/RelayShelf/issues/3) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/terrence1101-sudo/RelayShelf/issues) · [简体中文](README.md)
 
-A native macOS app for picking up a project after time away. Link your existing notes, status files and deliverables. See the changes since you last looked, check who owns the next step and open the originals. The interface is currently in Simplified Chinese.
+What changed since you last opened the project? Drop in your notes and status files, compare versions, see which decisions need you and open the original documents. An [optional GitHub inbox](#optional-github-inbox) brings issue replies and pull requests into the same window.
 
-> **[Help improve RelayShelf](https://github.com/terrence1101-sudo/RelayShelf/discussions/4)** · Try a [three-minute usability test](https://github.com/terrence1101-sudo/RelayShelf/issues/3) without writing code, help with [VoiceOver](https://github.com/terrence1101-sudo/RelayShelf/issues/1) or work on the [English interface](https://github.com/terrence1101-sudo/RelayShelf/issues/2). First-time contributors are welcome to ask for guidance.
+> **Start with a fictional bookshop.** Choose **试用示例**, select **沿河书店**, then open **变化** to compare two proofs. [Tell us which step was hard to find](https://github.com/terrence1101-sudo/RelayShelf/issues/3). No account or personal files are needed for the demo. The interface is in Simplified Chinese.
 
 ![A three-pane project inbox showing a fictional bookshop and its proofing notes](Docs/preview.png)
 
@@ -51,4 +51,13 @@ swift run RelayShelf
 
 The script builds a universal app, verifies the local signature and creates a ZIP and `SHA256SUMS.txt` under `dist/`. To check a download, place both release files in one directory and run `shasum -a 256 -c SHA256SUMS.txt` there.
 
+[Ask a question](https://github.com/terrence1101-sudo/RelayShelf/discussions/4) · [Improve VoiceOver](https://github.com/terrence1101-sudo/RelayShelf/issues/1) · [Help translate the interface](https://github.com/terrence1101-sudo/RelayShelf/issues/2)
+
 [Contributions](CONTRIBUTING.md) in English or Chinese are welcome. Please reproduce issues with fictional records. See the [privacy notes](SECURITY.md) and [MIT license](LICENSE).
+
+---
+
+**More from the same developer**
+
+- [ShotFinder](https://github.com/terrence1101-sudo/ShotFinder/blob/main/README.en.md) finds a shot from a line of dialogue on your Mac.
+- [Meridian Epoch](https://github.com/terrence1101-sudo/meridian-epoch-community/blob/main/README.en.md#try-a-five-season-chapter) lets you play through five seasons of a strategy game on GitHub.
