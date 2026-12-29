@@ -10,6 +10,9 @@ dist/
 *.log
 *.local.*
 workspace.json
+github.json
+github-refresh.json
+*.json.lock
 *.bak
 .env*
 *.mobileprovision

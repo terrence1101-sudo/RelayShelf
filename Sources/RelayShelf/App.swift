@@ -28,43 +28,79 @@ import RelayCore
     }
 }
 
+final class RelayDelegate:NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { true }
+}
+
 struct RelayApp: App {
+    @NSApplicationDelegateAdaptor(RelayDelegate.self) private var delegate
+    @StateObject private var hub = GitHubCenter()
+    private var inGitHub:Bool {hub.showing && !store.demo}
     @StateObject private var store = Store()
     var body: some Scene {
         Window("交接台", id:"main") {
-            Desk(store:store)
+            Desk(store:store,hub:hub)
+                .onAppear { hub.appear() }
+                .onDisappear { hub.disappear() }
+                .onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)) { _ in hub.disappear() }
                 .environment(\.locale, Locale(identifier:"zh_CN"))
         }
         .defaultSize(width:1260,height:800)
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing:.newItem) {
-                Button("新建项目…") { store.add() }.keyboardShortcut("n")
+                Button("新建项目…") { hub.showing=false; store.add() }.keyboardShortcut("n")
                     .disabled(store.panel != nil || store.readOnly || store.demo)
             }
             CommandMenu("项目") {
-                Button("刷新资料") { store.refresh(manual:true) }.keyboardShortcut("r")
-                    .disabled(store.demo || store.busy || store.readOnly || store.panel != nil)
-                Button("搜索") { store.searchFocus.toggle() }.keyboardShortcut("f")
+                Button(inGitHub ? "核对 GitHub" : "刷新资料") {
+                    if inGitHub {hub.refresh()} else {store.refresh(manual:true)}
+                }.keyboardShortcut("r")
+                    .disabled(store.panel != nil || (inGitHub ? (hub.busy || !hub.active) : (store.demo || store.busy || store.readOnly)))
+                Button("搜索") { if inGitHub { hub.focus.toggle() } else { store.searchFocus.toggle() } }.keyboardShortcut("f")
                     .disabled(store.panel != nil)
                 Divider()
-                Button("上一个项目") { store.move(-1) }.keyboardShortcut(.upArrow,modifiers:.command)
+                Button(inGitHub ? "上一条动态" : "上一个项目") { if inGitHub {hub.move(-1)} else {store.move(-1)} }.keyboardShortcut(.upArrow,modifiers:.command)
                     .disabled(store.panel != nil)
-                Button("下一个项目") { store.move(1) }.keyboardShortcut(.downArrow,modifiers:.command)
+                Button(inGitHub ? "下一条动态" : "下一个项目") { if inGitHub {hub.move(1)} else {store.move(1)} }.keyboardShortcut(.downArrow,modifiers:.command)
                     .disabled(store.panel != nil)
                 Button("编辑项目…") {
                     if let e = store.current { store.panel = .project(e.project) }
-                }.keyboardShortcut("e").disabled(store.panel != nil || store.current == nil || store.readOnly || store.demo)
+                }.keyboardShortcut("e").disabled(inGitHub || store.panel != nil || store.current == nil || store.readOnly || store.demo)
                 Button("预览交接单…") {
                     if let e = store.current { store.panel = .share(e) }
-                }.keyboardShortcut("c",modifiers:[.shift,.command]).disabled(store.panel != nil || store.current == nil)
+                }.keyboardShortcut("c",modifiers:[.shift,.command]).disabled(inGitHub || store.panel != nil || store.current == nil)
                 Divider()
                 Button("汇总当前列表…") {
                     store.panel = .brief(store.visible,store.refreshed)
                 }.keyboardShortcut("b", modifiers:[.command,.shift])
-                    .disabled(store.panel != nil || store.visible.isEmpty)
+                    .disabled(inGitHub || store.panel != nil || store.visible.isEmpty)
                 Button("显示本地工作区文件") { store.showData() }.disabled(store.demo)
                 Button("重新载入本机记录") { store.load() }.disabled(store.panel != nil || store.busy)
+            }
+            CommandMenu("GitHub") {
+                if hub.active && !store.demo {
+                    Button(hub.config.alerts ? hub.access.rawValue : "仅记录未读") {}.disabled(true)
+                    if let time=hub.timing.lastSuccess {
+                        Button("上次核对 " + ClockText.stamp(time,"HH:mm:ss")) {}.disabled(true)
+                    }
+                    Divider()
+                }
+                Button("打开 GitHub 收件箱") { hub.show() }.keyboardShortcut("g",modifiers:[.command,.shift])
+                    .disabled(store.demo || store.panel != nil)
+                Button("返回项目") { hub.showing=false }.disabled(!inGitHub || store.panel != nil)
+                Divider()
+                Button("将当前条目标为已读") { if let item=hub.current {hub.markRead(item)} }
+                    .disabled(!inGitHub || hub.current==nil || hub.readOnly || store.panel != nil)
+                Button("全部标为已读") { hub.markRead() }
+                    .disabled(!inGitHub || hub.inbox.unread.isEmpty || hub.readOnly || store.panel != nil)
+                Divider()
+                Button(hub.config.enabled ? "暂停核对" : "继续核对") {hub.togglePause()}
+                    .disabled(store.demo || hub.config.validationError != nil || hub.readOnly || store.panel != nil)
+                Button("试发本地提醒") {hub.testAlert()}
+                    .disabled(store.demo || !hub.active || !hub.config.alerts || store.panel != nil)
+                Button("GitHub 设置…") { store.panel = .github }
+                    .disabled(store.demo || store.panel != nil)
             }
             CommandGroup(replacing:.help) {
                 Button("交接台使用说明") { store.panel = .guide }.keyboardShortcut("?",modifiers:[.command]).disabled(store.panel != nil)

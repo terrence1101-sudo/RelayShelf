@@ -3,22 +3,31 @@ import RelayCore
 
 struct Desk: View {
     @ObservedObject var store: Store
+    @ObservedObject var hub: GitHubCenter
+    private var inGitHub:Bool { hub.showing && (!store.demo || hub.previewing) }
     @LocalState private var hideRail = false
     @LocalState private var targeted = false
     var body: some View {
         GeometryReader { g in
             HStack(spacing:0) {
                 if !hideRail {
-                    Sidebar(store:store).frame(width: g.size.width < 1150 ? 180 : 204)
+                    Sidebar(store:store,hub:hub).frame(width: g.size.width < 1150 ? 180 : 204)
                     Divider()
                 }
-                Inbox(store:store,hideRail:$hideRail)
-                    .frame(width:max(304,min(388,g.size.width * 0.30)))
-                Divider()
-                if let entry = store.current {
-                    Inspector(store:store,entry:entry).id(entry.id)
+                if inGitHub {
+                    GitHubList(hub:hub,hideRail:$hideRail) {store.panel = .github}
+                        .frame(width:max(316,min(388,g.size.width * 0.30)))
+                    Divider()
+                    GitHubInfo(hub:hub) {store.panel = .github}
                 } else {
-                    Blank(store:store)
+                    Inbox(store:store,hideRail:$hideRail)
+                        .frame(width:max(304,min(388,g.size.width * 0.30)))
+                    Divider()
+                    if let entry = store.current {
+                        Inspector(store:store,entry:entry).id(entry.id)
+                    } else {
+                        Blank(store:store)
+                    }
                 }
             }
             .overlay {
@@ -31,10 +40,10 @@ struct Desk: View {
         .tint(Color.accentFill)
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
-            guard !files.isEmpty && !store.demo && store.panel == nil && !store.readOnly else { return false }
+            guard !inGitHub && !files.isEmpty && !store.demo && store.panel == nil && !store.readOnly else { return false }
             store.add(files:files)
             return true
-        } isTargeted: { targeted = $0 && !store.demo }
+        } isTargeted: { targeted = $0 && !store.demo && !inGitHub }
         .overlay(alignment:.bottom) {
             if !store.message.isEmpty {
                 Text(store.message).font(.system(size:13,weight:.medium)).padding(.horizontal,18).padding(.vertical,11)
@@ -42,10 +51,23 @@ struct Desk: View {
                     .padding(.bottom,23).allowsHitTesting(false)
             }
         }
+        .overlay(alignment:.top) {
+            if !hub.banner.isEmpty && !store.demo {
+                Button {hub.visitBanner()} label: {
+                    HStack(spacing:10) {
+                        Image(systemName:"bell.badge")
+                        Text(verbatim:hub.banner).font(.system(size:13,weight:.medium)).lineLimit(2)
+                    }.padding(.horizontal,15).padding(.vertical,11)
+                        .background(Color.ink,in:RoundedRectangle(cornerRadius:12))
+                        .foregroundStyle(Color.paper).shadow(radius:5,y:2)
+                }.buttonStyle(.plain).frame(maxWidth:540).padding(.top,12)
+            }
+        }
         .sheet(item:$store.panel) { panel in
             switch panel {
             case .project(let p): ProjectForm(store:store,project:p)
             case .guide: Guide()
+            case .github: GitHubSettings(hub:hub)
             case .share(let e): Handoff(store:store,entry:e)
             case .brief(let list, let at): Handoff(store:store,entry:nil,brief:Briefing.make(entries:list,refreshed:at))
             case .remove(let p): RemovePanel(store:store,project:p)
@@ -58,16 +80,17 @@ struct Desk: View {
             }
             Button("关闭",role:.cancel) { store.failure = nil }
         } message: { Text(store.failure ?? "") }
-        .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)) { _ in store.activate() }
+        .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)) { _ in store.activate(); hub.checkPermission() }
     }
 }
 
 struct Sidebar: View {
     @ObservedObject var store: Store
+    @ObservedObject var hub: GitHubCenter
     private func row(_ scope: Scope, _ icon: String, entries: [Entry]) -> some View {
-        let selected = store.scope == scope
+        let selected = !hub.showing && store.scope == scope
         let count = entries.filter { $0.matches(scope) }.count
-        return Button { store.filter(scope) } label: {
+        return Button { hub.showing=false; store.filter(scope) } label: {
             HStack(spacing:10) {
                 Image(systemName:icon).font(.system(size:14,weight:.medium)).frame(width:18)
                 Text(scope.name).font(.system(size:14,weight:selected ? .semibold : .regular)).lineLimit(1)
@@ -100,6 +123,9 @@ struct Sidebar: View {
                     row(.starred,"star",entries:entries)
                     row(.issue,"exclamationmark.circle",entries:entries)
                     row(.archived,"archivebox",entries:entries)
+                    if !store.demo || hub.previewing {
+                        GitHubRail(hub:hub)
+                    }
                     if !store.groups.isEmpty {
                         Rule().padding(.horizontal,10).padding(.vertical,15)
                         Text("工作组").font(.system(size:12,weight:.semibold)).foregroundStyle(Color.quiet)
@@ -113,6 +139,7 @@ struct Sidebar: View {
             Rule().padding(.bottom,10)
             HStack {
                 Button {
+                    hub.showing=false
                     if store.demo { store.load() } else { store.startDemo() }
                 } label: {
                     Label(store.demo ? "回到我的工作区" : "试用示例",systemImage:store.demo ? "arrow.uturn.left" : "sparkles.rectangle.stack")

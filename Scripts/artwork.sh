@@ -19,7 +19,7 @@ for size in 16 32 128 256 512; do
 done
 /usr/bin/iconutil --convert icns "$iconset" --output "$work/RelayShelf.icns"
 cp "$work/RelayShelf.icns" Resources/
-for shot in preview changes; do
+for shot in preview changes github; do
     /usr/bin/sips -Z 1600 "$work/$shot.png" --out "Docs/$shot.png" >/dev/null
 done
-echo "Inspect Docs/preview.png and Docs/changes.png before committing."
+echo "Inspect Docs/preview.png, Docs/changes.png and Docs/github.png before committing."

@@ -25,7 +25,7 @@ for arch in arm64 x86_64; do
         -emit-module-path "$dest/RelayCore.swiftmodule" -emit-object -o "$dest/RelayCore.o" \
         Sources/RelayCore/*.swift
     /usr/bin/xcrun swiftc "${flags[@]}" -module-name RelayShelf -I "$dest" \
-        -framework SwiftUI -framework AppKit Sources/RelayShelf/*.swift "$dest/RelayCore.o" \
+        -framework SwiftUI -framework AppKit -framework UserNotifications Sources/RelayShelf/*.swift "$dest/RelayCore.o" \
         -o "$dest/RelayShelf"
 done
 /usr/bin/lipo -create "$work/arm64/RelayShelf" "$work/x86_64/RelayShelf" -output "$bin"
