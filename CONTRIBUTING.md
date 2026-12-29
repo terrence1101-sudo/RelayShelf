@@ -6,11 +6,17 @@ Contributions in English and Chinese are welcome. Reproduce issues with the [fic
 
 ## Starter tasks
 
-- **英文界面 / English interface** — Move user-visible labels and help text to localized resources. Keep existing Chinese labels and storage keys stable. Check the smallest supported window and both color schemes.
-- **键盘与 VoiceOver / Keyboard and VoiceOver** — Make the selected project, unread marker and active comparison tab easy to identify without color. Include a short test sequence using the built-in demo.
-- **时间显示 / Time zone display** — Offer an optional local time zone while keeping Beijing time as the default. Cover calendar boundaries, date-only follow-ups and daylight saving transitions with tests.
+| 想参与的部分 / Interest | 第一步 / First step |
+| --- | --- |
+| [试用反馈 / Usability test](https://github.com/terrence1101-sudo/RelayShelf/issues/3) | 只用内置示例，在任务下写出最难找到的一步。Try the demo and comment on where you hesitated. No code required. |
+| [无障碍 / VoiceOver](https://github.com/terrence1101-sudo/RelayShelf/issues/1) | 选一行项目，检查朗读的选中和未读状态。Test the selected and unread states of a single project row. |
+| [英文界面 / English interface](https://github.com/terrence1101-sudo/RelayShelf/issues/2) | 先认领一个界面区域，再讨论资源加载。Start with a menu or a window and describe how localization resources will load. |
 
-These are starting points. Suggest alternatives in an issue and explain the user problem before proposing a larger change.
+**第一次参与开源**　可以在[招募讨论](https://github.com/terrence1101-sudo/RelayShelf/discussions/4)里说说想试哪一项。维护者愿意帮助你找到对应文件、缩小第一份改动的范围，并审阅你的提交。试用任务欢迎多人分别反馈。开发前先看任务里的留言，说清打算改哪一部分，避免重复。
+
+**New to open source?** Ask for a starting point in [the welcome discussion](https://github.com/terrence1101-sudo/RelayShelf/discussions/4). The maintainer can help locate the relevant files, narrow the first change and review your work. Multiple usability reports are welcome. For development tasks, check existing comments and describe your intended scope before starting.
+
+For another idea, open a [feature request](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose) and explain the problem you want to solve.
 
 ## Build and test
 

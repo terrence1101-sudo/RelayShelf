@@ -4,6 +4,8 @@
 
 交接台把散落在不同文件夹里的进展记录放在一个 Mac 窗口里。回来接手时，先看上次已读之后改了什么、谁在跟进、哪些事等你决定，再点开原件。
 
+> **[一起来完善交接台](https://github.com/terrence1101-sudo/RelayShelf/discussions/4)**　不用写代码也可以参加[三分钟试用](https://github.com/terrence1101-sudo/RelayShelf/issues/3)。开发者可以从 [VoiceOver 支持](https://github.com/terrence1101-sudo/RelayShelf/issues/1) 或[英文界面](https://github.com/terrence1101-sudo/RelayShelf/issues/2) 开始。第一次参与开源，欢迎在讨论区提问。
+
 ![浅色界面，左侧按待决定和工作组筛选，中间为项目列表，右侧显示下一步及原件](Docs/preview.png)
 
 *截图使用应用内的虚构示例。适用于 macOS 14 及以上，界面为简体中文。*

@@ -4,6 +4,8 @@
 
 A native macOS app for picking up a project after time away. Link your existing notes, status files and deliverables. See the changes since you last looked, check who owns the next step and open the originals. The interface is currently in Simplified Chinese.
 
+> **[Help improve RelayShelf](https://github.com/terrence1101-sudo/RelayShelf/discussions/4)** · Try a [three-minute usability test](https://github.com/terrence1101-sudo/RelayShelf/issues/3) without writing code, help with [VoiceOver](https://github.com/terrence1101-sudo/RelayShelf/issues/1) or work on the [English interface](https://github.com/terrence1101-sudo/RelayShelf/issues/2). First-time contributors are welcome to ask for guidance.
+
 ![A three-pane project inbox showing a fictional bookshop and its proofing notes](Docs/preview.png)
 
 ## Try it

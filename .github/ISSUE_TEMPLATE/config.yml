@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 一起完善交接台 · Join the project
+    url: https://github.com/terrence1101-sudo/RelayShelf/discussions/4
+    about: 在讨论区找一项合适的任务，或请维护者帮忙入门。Ask for help getting started.
+  - name: 三分钟试用 · Try the demo
+    url: https://github.com/terrence1101-sudo/RelayShelf/issues/3
+    about: 用虚构示例反馈哪一步最难找到。Share feedback without writing code.
