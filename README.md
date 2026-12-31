@@ -1,12 +1,12 @@
 # 交接台 · RelayShelf
 
-**[下载 Mac 版](https://github.com/terrence1101-sudo/RelayShelf/releases/latest)**　·　[三分钟试用](https://github.com/terrence1101-sudo/RelayShelf/issues/3)　·　[参与开发](CONTRIBUTING.md)　·　[报告问题](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose)　·　[English](README.en.md)
+**[下载 Mac 版](https://github.com/terrence1101-sudo/RelayShelf/releases/latest)**　·　[三分钟试用](https://github.com/terrence1101-sudo/RelayShelf/issues/3)　·　[参与开发](https://github.com/terrence1101-sudo/RelayShelf/blob/main/CONTRIBUTING.md)　·　[报告问题](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose)　·　[English](https://github.com/terrence1101-sudo/RelayShelf/blob/main/README.en.md)
 
 **几天没碰的项目，今天该从哪里接手？** 把进度文件拖进交接台，在 Mac 上对照上次已读的版本，找出谁在跟进、哪些事等你决定，再点开原件。也可以按需接入 [GitHub 收件箱](#跟进-github-协作)，集中查看议题和 PR 的新回复。
 
 > **先用虚构项目试一次。** 在「试用示例」里打开「沿河书店」，对照两版校样，看看你能否找到待决定的事。把最难找的那一步[写在这里](https://github.com/terrence1101-sudo/RelayShelf/issues/3)。无需登录 GitHub 即可用本地示例。
 
-![浅色界面，左侧按待决定和工作组筛选，中间为项目列表，右侧显示下一步及原件](Docs/preview.png)
+![浅色界面，左侧按待决定和工作组筛选，中间为项目列表，右侧显示下一步及原件](https://raw.githubusercontent.com/terrence1101-sudo/RelayShelf/main/Docs/preview.png)
 
 *截图使用应用内的虚构示例。适用于 macOS 14 及以上，界面为简体中文。*
 
@@ -22,9 +22,9 @@
 
 ### 用示例文件试一次
 
-把 [Examples](Examples) 中的 `status.json` 和 `notes.md` **复制到自己的临时目录**，将这两份副本一起拖进交接台。保存并标为已读后，把 `active_version` 从 `R3.2` 改为 `R3.3`，保留 `platform_version`，刷新。概览会提醒你核对两个版本，变化页会列出具体字段。将 `needs_decision` 改为 `false`，可以取消来自这份记录的待决定标记。
+把 [Examples](https://github.com/terrence1101-sudo/RelayShelf/tree/main/Examples) 中的 `status.json` 和 `notes.md` **复制到自己的临时目录**，将这两份副本一起拖进交接台。保存并标为已读后，把 `active_version` 从 `R3.2` 改为 `R3.3`，保留 `platform_version`，刷新。概览会提醒你核对两个版本，变化页会列出具体字段。将 `needs_decision` 改为 `false`，可以取消来自这份记录的待决定标记。
 
-![深色界面，展示从上次已读到当前状态的逐项差异](Docs/changes.png)
+![深色界面，展示从上次已读到当前状态的逐项差异](https://raw.githubusercontent.com/terrence1101-sudo/RelayShelf/main/Docs/changes.png)
 
 ## 能跟进什么
 
@@ -42,7 +42,7 @@
 
 ## 跟进 GitHub 协作
 
-![虚构的 GitHub 收件箱，左侧显示未读数，中间按任务与修改筛选，右侧显示认领意向和正式指派](Docs/github.png)
+![虚构的 GitHub 收件箱，左侧显示未读数，中间按任务与修改筛选，右侧显示认领意向和正式指派](https://raw.githubusercontent.com/terrence1101-sudo/RelayShelf/main/Docs/github.png)
 
 1. 使用本地项目无需账号。要接入 GitHub，先安装 [GitHub CLI](https://cli.github.com/)，在终端运行 `gh auth login --hostname github.com` 登录。
 2. 在自己的工作区按 **⇧⌘G**，点「连接 GitHub」。填写一个公开仓库，也可以附加一个其他公开仓库的修改请求链接。点击保存。
@@ -52,7 +52,7 @@
 
 自动核对只读取动态。「标为已读」只影响交接台。每次公开回复和添加负责人都由你单独确认。GitHub 的账号与仓库权限决定能否提交。
 
-窗口打开期间按 GitHub 返回的间隔核对，每次至少相隔 60 秒，关闭即停。离线、睡眠、网络耗时和限流会影响送达。仅显示近期动态，详见[范围与排查](Docs/Guide.md#github-收件箱)。
+窗口打开期间按 GitHub 返回的间隔核对，每次至少相隔 60 秒，关闭即停。离线、睡眠、网络耗时和限流会影响送达。仅显示近期动态，详见[范围与排查](https://github.com/terrence1101-sudo/RelayShelf/blob/main/Docs/Guide.md#github-收件箱)。
 
 ## 资料边界
 
@@ -60,7 +60,7 @@
 
 本地工作区是明文文件，位置为 `~/Library/Application Support/RelayShelf/workspace.json`。它可能包含路径、摘要、跟进人、备注、会话编号和历史。相邻的 `workspace.json.bak` 保留上一次保存内容。可选收件箱把账号名、仓库、近期动态摘要和未读标记保存在 `github.json`，将计时与变化标记保存在 `github-refresh.json`。请勿公开这些文件。预览默认不附加资料路径，常见敏感格式会尝试遮挡，**复制前仍需逐字检查**。
 
-只解析本机普通文件，文本和 JSON 上限为 2 MiB。路径选择、字段映射、备份恢复和限制见 [使用指南](Docs/Guide.md)。
+只解析本机普通文件，文本和 JSON 上限为 2 MiB。路径选择、字段映射、备份恢复和限制见 [使用指南](https://github.com/terrence1101-sudo/RelayShelf/blob/main/Docs/Guide.md)。
 
 ## 从源码构建
 
@@ -79,9 +79,9 @@ swift run RelayShelf
 
 [在讨论区提问](https://github.com/terrence1101-sudo/RelayShelf/discussions/4) · [改善 VoiceOver 朗读](https://github.com/terrence1101-sudo/RelayShelf/issues/1) · [加入英文界面](https://github.com/terrence1101-sudo/RelayShelf/issues/2)
 
-欢迎中文或英文反馈。可以从 [新手任务](CONTRIBUTING.md#starter-tasks) 中选一项，或 [提出自己的想法](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose)。请使用虚构示例复现问题。设计和提交流程见 [贡献指南](CONTRIBUTING.md)。
+欢迎中文或英文反馈。可以从 [新手任务](https://github.com/terrence1101-sudo/RelayShelf/blob/main/CONTRIBUTING.md#starter-tasks) 中选一项，或 [提出自己的想法](https://github.com/terrence1101-sudo/RelayShelf/issues/new/choose)。请使用虚构示例复现问题。设计和提交流程见 [贡献指南](https://github.com/terrence1101-sudo/RelayShelf/blob/main/CONTRIBUTING.md)。
 
-[MIT 许可证](LICENSE) · [隐私与安全](SECURITY.md)
+[MIT 许可证](https://github.com/terrence1101-sudo/RelayShelf/blob/main/LICENSE) · [隐私与安全](https://github.com/terrence1101-sudo/RelayShelf/blob/main/SECURITY.md)
 
 ---
 
